@@ -1,0 +1,22 @@
+# For practice on one computer. Data is lost when a store restarts, and the passwords are in this file.
+# A real system uses managed databases, and gets its passwords from a secret store.
+namespace: watchpost
+resources:
+  - ../base
+  - namespace.yaml
+  - stores.yaml
+images:
+  - { name: watchpost-services, newTag: local }
+  - { name: watchpost-web, newTag: local }
+configMapGenerator:
+  - name: watchpost
+    behavior: merge
+    literals: [WATCHPOST_SECURE_COOKIES=false]
+secretGenerator:
+  - name: watchpost
+    literals:
+      - WATCHPOST_DATABASE_URL=postgresql://watchpost_app:practice-only@postgres/watchpost
+      - WATCHPOST_PRACTICE_KEY=practice-only-source-key
+  - name: watchpost-owner
+    literals:
+      - WATCHPOST_OWNER_URL=postgresql://postgres:practice-only@postgres/watchpost

@@ -1,0 +1,36 @@
+# Nothing may talk to our pods unless a rule here says so. The network plugin has to support these rules.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nothing-by-default
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: anyone-to-web-and-ingest
+spec:
+  podSelector: { matchExpressions: [{ key: app, operator: In, values: [web, ingest] }] }
+  ingress:
+    - ports: [{ port: 8080 }, { port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-to-console
+spec:
+  podSelector: { matchLabels: { app: console } }
+  ingress:
+    - from: [{ podSelector: { matchLabels: { app: web } } }]
+      ports: [{ port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: services-to-stores
+spec:
+  podSelector: { matchLabels: { tier: store } }
+  ingress:
+    - from: [{ podSelector: { matchLabels: { uses: stores } } }]

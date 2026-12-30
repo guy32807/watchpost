@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: console
+spec:
+  selector: { app: console }
+  ports: [{ port: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: console
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: console } }
+  template:
+    metadata:
+      labels: { app: console, uses: stores }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: console
+          image: watchpost-services
+          command: [uvicorn, "watchpost.console:app", --host, 0.0.0.0, --port, "8000", --no-access-log]
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: watchpost }
+            - secretRef: { name: watchpost }
+          # Not ready: no traffic, but it keeps running. Not alive: restart it. A database that is down
+          # must only cause the first, because restarting us wouldn't repair it.
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /live, port: 8000 }, periodSeconds: 10, timeoutSeconds: 3 }
+          startupProbe: { httpGet: { path: /live, port: 8000 }, periodSeconds: 2, failureThreshold: 30 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }

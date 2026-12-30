@@ -1,0 +1,16 @@
+# The parts that are the same everywhere. deploy/local adds what one computer needs.
+namespace: watchpost
+resources:
+  - setup.yaml
+  - ingest.yaml
+  - workers.yaml
+  - console.yaml
+  - web.yaml
+  - network.yaml
+configMapGenerator:
+  - name: watchpost
+    literals:
+      - WATCHPOST_KAFKA=kafka:19092
+      - WATCHPOST_MONGO_URL=mongodb://mongo
+      - WATCHPOST_INGEST_URL=http://ingest:8000
+      - WATCHPOST_SECURE_COOKIES=true

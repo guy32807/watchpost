@@ -1,0 +1,26 @@
+# Runs once for each release, before the new version starts. It's the only one with the owner's password.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: setup
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels: { app: setup, uses: stores }
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: setup
+          image: watchpost-services
+          command: [python, -m, watchpost.setup]
+          envFrom:
+            - configMapRef: { name: watchpost }
+            - secretRef: { name: watchpost }
+            - secretRef: { name: watchpost-owner }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }

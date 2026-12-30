@@ -1,0 +1,10 @@
+node_modules/
+dist/
+storybook-static/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+.env*
+.DS_Store
