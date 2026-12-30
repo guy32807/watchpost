@@ -1,5 +1,5 @@
 # One image for all five services. The command decides which one runs.
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.14 /uv /bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
@@ -7,7 +7,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 RUN useradd --uid 10001 --no-create-home watchpost
 WORKDIR /app
 COPY --from=build /app/.venv .venv
