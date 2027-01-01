@@ -3,9 +3,8 @@
 from fastapi import HTTPException
 from psycopg import Connection
 
-from .auth import Person
+from .models import PAGE, Person
 
-PAGE = 25
 COLUMNS = """a.id, a.rule, a.subject, a.title, a.severity, a.status, a.verdict, a.event_count,
   a.first_seen, a.last_seen, a.created_at, a.closed_at, a.version, a.trace_id, a.owner_id::text, p.name AS owner_name"""
 

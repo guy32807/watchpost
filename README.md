@@ -1,5 +1,7 @@
 # Watchpost
 
+**Live demo:** https://watchpost-demo.vercel.app
+
 A practice project: security alerts for a made-up retailer, Northlane. Other systems send events, such as sign-ins and
 network connections. Watchpost checks them against rules, groups them into alerts, writes a first draft of what happened,
 and gives analysts a place to decide. All the data is invented, and no real company's systems or data are involved.
@@ -56,6 +58,14 @@ The choices that matter most:
     docker compose exec postgres psql -U postgres watchpost
 
 Bad messages wait in the `dead` topic. After a fix: `cd services && uv run python -m watchpost.replay` (`--list` only looks).
+
+### The live demo
+
+    cd web && npm run build:demo               # the result is web/dist, a page that needs no server
+
+It runs the real rules, practice attacks and draft texts as Python in the visitor's browser (Pyodide). `demo.py` keeps in memory
+what Kafka, PostgreSQL and MongoDB do in the full system, and `tests/test_demo.py` sends both the same events and requests and
+compares the answers. Publish `web/dist` with the Vercel CLI. Builds on push are off.
 
 ### Drafts by Claude
 

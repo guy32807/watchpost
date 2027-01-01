@@ -1,3 +1,5 @@
+import { DEMO } from "./demo";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -9,6 +11,7 @@ export class ApiError extends Error {
 
 /** Every call goes through here, so errors always arrive as a sentence for the user and a status for the code. */
 export async function api<T>(path: string, options: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+  if (DEMO) return (await import("./demo/client")).askDemo<T>(path, options.method, options.body);
   let answer: Response;
   try {
     answer = await fetch(`/api${path}`, {

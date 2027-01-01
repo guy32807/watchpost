@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from .config import settings
 from .db import pool
+from .models import Person
 
 COOKIE = "watchpost_session"
 HOURS = 10
@@ -33,12 +34,6 @@ def _hash(token: str) -> bytes:
 class SignInForm(BaseModel):
     email: str = Field(max_length=200)
     password: str = Field(max_length=200)
-
-
-class Person(BaseModel):
-    id: str
-    name: str
-    role: str
 
 
 def sign_in(form: SignInForm, response: Response) -> Person:

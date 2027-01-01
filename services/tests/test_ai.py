@@ -8,7 +8,7 @@ import httpx2
 import pytest
 
 from tests.conftest import detect
-from watchpost import ai, practice, store, triage
+from watchpost import ai, drafts, practice, store, triage
 
 
 class FakeModel:
@@ -88,7 +88,7 @@ def test_every_rule_has_a_fixed_text(owner):
     for (alert_id,) in owner.execute("SELECT id FROM alerts").fetchall():
         triage.handle({"alert_id": alert_id})
     assert owner.execute("SELECT count(*) FROM alerts a JOIN drafts d ON d.alert_id = a.id").fetchone() == (6,)
-    assert all(step in ai.STEPS for _, steps in ai.FIXED.values() for step in steps)
+    assert all(step in ai.STEPS for _, steps in drafts.FIXED.values() for step in steps)
 
 
 def test_a_draft_is_paid_for_once(alert, owner, monkeypatch):

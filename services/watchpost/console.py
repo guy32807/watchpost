@@ -2,18 +2,17 @@
 
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated
 
 import httpx
 from fastapi import FastAPI, HTTPException, Path, Query, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-from pydantic import BaseModel, StringConstraints
 
 from . import ai, alerts, auth, bus, log, pipeline, practice, store
-from .auth import Lead, Me, Person
+from .auth import Lead, Me
 from .config import settings
 from .db import pool
+from .models import AlertDetail, AlertPage, Claim, Close, Note, Session
 
 
 @asynccontextmanager
@@ -26,81 +25,10 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Watchpost console", lifespan=lifespan)
 AlertId = Annotated[int, Path(ge=1, le=2**63 - 1)]
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
-
-
-class Alert(BaseModel):
-    id: int
-    rule: str
-    subject: str
-    title: str
-    severity: int
-    status: Literal["new", "working", "closed"]
-    verdict: Literal["real", "harmless", "mistake"] | None
-    event_count: int
-    first_seen: datetime
-    last_seen: datetime
-    created_at: datetime
-    closed_at: datetime | None
-    version: int
-    trace_id: str
-    owner_id: str | None
-    owner_name: str | None
-
-
-class AlertPage(BaseModel):
-    items: list[Alert]
-    next: str | None
-
-
-class Reason(BaseModel):
-    text: str
-    event_id: str
-
-
-class Draft(BaseModel):
-    suggestion: Literal["real", "harmless", "unsure"]
-    summary: str
-    reasons: list[Reason]
-    steps: list[str]
-    written_by: str
-    at: datetime
-
-
-class Activity(BaseModel):
-    id: int
-    kind: str
-    detail: str
-    at: datetime
-    person: str | None
-
-
-class AlertDetail(Alert):
-    events: list[dict]
-    draft: Draft | None
-    activity: list[Activity]
-
-
-class Claim(BaseModel):
-    version: int
-
-
-class Close(BaseModel):
-    version: int
-    verdict: Literal["real", "harmless", "mistake"]
-    note: Text
-
-
-class Note(BaseModel):
-    text: Text
 
 
 app.post("/api/session")(auth.sign_in)
 app.delete("/api/session", status_code=204)(auth.sign_out)
-
-
-class Session(Person):
-    practice: list[str]
 
 
 @app.get("/api/me")

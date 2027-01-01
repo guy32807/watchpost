@@ -7,10 +7,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-import httpx
-
 from . import log
-from .config import settings
 from .rules import TILLS_MAY_REACH
 
 CITIES = {
@@ -99,6 +96,11 @@ def everyday() -> dict:
 
 
 def send(events: list[dict]) -> int:
+    # Only sending needs these. The demo in the browser makes events too, and has neither.
+    import httpx
+
+    from .config import settings
+
     answer = httpx.post(
         f"{settings.ingest_url}/v1/events",
         json={"events": events},
@@ -110,6 +112,8 @@ def send(events: list[dict]) -> int:
 
 
 def main() -> None:
+    import httpx
+
     log.start("traffic")
     while True:
         try:

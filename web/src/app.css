@@ -5,6 +5,9 @@
 .top nav a.active { color: var(--ink); border-color: var(--accent); }
 .top .who { margin-left: auto; color: var(--quiet); }
 
+.demo { margin: 0; padding: 7px 24px; background: var(--raised); color: var(--quiet); }
+.narrow .panel h2 { margin: 0; font-size: 18px; }
+
 .stack { display: grid; gap: 18px; align-content: start; }
 .stack > * { min-width: 0; }
 .tight { gap: 6px; }

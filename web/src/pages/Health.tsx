@@ -1,3 +1,4 @@
+import { DEMO } from "../demo";
 import { usePipeline } from "../queries";
 import { Bars, Notice, Stat } from "../ui";
 import { duration, minutesText, percent, shortTime } from "../words";
@@ -29,6 +30,12 @@ export function Health() {
             : "Everything is running"}
       </h1>
       {error && <Notice error>{`These numbers may be out of date. ${error.message}`}</Notice>}
+      {DEMO && (
+        <Notice>
+          In this demo one Python program does the work of all three services, so nothing ever waits. The full system shows real copies, queues and
+          delays here.
+        </Notice>
+      )}
       <div className="scroll panel">
         <table>
           <thead>
