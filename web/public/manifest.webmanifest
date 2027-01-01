@@ -1,0 +1,21 @@
+{
+  "name": "Watchpost",
+  "short_name": "Watchpost",
+  "description": "A security operations demo for an invented retailer: rules check events and raise alerts, analysts decide what was real, and noisy rules show up.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f5560",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
